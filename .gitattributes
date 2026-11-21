@@ -154,3 +154,50 @@ Assets/RoadTool/GeneratedWidth150/MainTerrain.asset binary -unity-yaml -eol
 Assets/RoadTool/GeneratedWidth150/SmallVegetation.asset binary -unity-yaml -eol
 Assets/SceneOptimization/Generated/FarGrass_f84e0910ff7366445b73fd0f9b69516b.asset binary -unity-yaml -eol
 Assets/game[[:space:]]prototype[[:space:]]scene/OcclusionCullingData.asset filter=lfs diff=lfs merge=lfs -text
+
+# Store these imported assets directly in Git.
+"/Assets/MeshyImports/Ancient_Bell_Rope_20261121_212825/Meshy_AI_Ancient_Bell_Rope_20261121_texture_remesh_tri.fbx" -filter -diff -merge -text
+"/Assets/MeshyImports/Ancient_Bell_Rope_20261121_212825/meshy_basecolor.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ancient_Bell_Rope_20261121_212825/meshy_metallic_smoothness.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ancient_Bell_Rope_20261121_212825/meshy_normal.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Fuel_20261120_211513/Meshy_AI_Ardent_Fuel_20261120_texture_remesh_tri.fbx" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Fuel_20261120_211513/meshy_basecolor.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Fuel_20261120_211513/meshy_metallic_smoothness.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Fuel_20261120_211513/meshy_normal.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Fuel_Sign_20261120_201317/Meshy_AI_Ardent_Fuel_Sign_20261120_texture_remesh_tri.fbx" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Fuel_Sign_20261120_201317/meshy_basecolor.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Fuel_Sign_20261120_201317/meshy_metallic_smoothness.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Fuel_Sign_20261120_201317/meshy_normal.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Gas_Market_20261119_230511/Meshy_AI_Ardent_Gas_Market_20261119_texture_remesh_tri.fbx" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Gas_Market_20261119_230511/meshy_basecolor.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Gas_Market_20261119_230511/meshy_metallic_smoothness.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ardent_Gas_Market_20261119_230511/meshy_normal.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ornate_Walking_Staff_20261121_211802/Meshy_AI_Ornate_Walking_Staff_20261121_texture.fbx" -filter -diff -merge -text
+"/Assets/MeshyImports/Ornate_Walking_Staff_20261121_211802/meshy_basecolor.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ornate_Walking_Staff_20261121_211802/meshy_emission.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ornate_Walking_Staff_20261121_211802/meshy_metallic_smoothness.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ornate_Walking_Staff_20261121_211802/meshy_normal.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ornate_Walking_Staff_20261121_212629/Meshy_AI_Ornate_Walking_Staff_20261121_texture_remesh_tri.fbx" -filter -diff -merge -text
+"/Assets/MeshyImports/Ornate_Walking_Staff_20261121_212629/meshy_basecolor.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ornate_Walking_Staff_20261121_212629/meshy_metallic_smoothness.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Ornate_Walking_Staff_20261121_212629/meshy_normal.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Industrial_Beam_20261121_210027/Meshy_AI_Rusty_Industrial_Beam_20261121_texture_remesh_tri.fbx" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Industrial_Beam_20261121_210027/meshy_basecolor.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Industrial_Beam_20261121_210027/meshy_metallic_smoothness.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Industrial_Beam_20261121_210027/meshy_normal.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Metal_Wall_Bracket_20261120_152647/Meshy_AI_Rusty_Metal_Wall_Bracket_20261120_texture_remesh_tri.fbx" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Metal_Wall_Bracket_20261120_152647/meshy_basecolor.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Metal_Wall_Bracket_20261120_152647/meshy_metallic_smoothness.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Metal_Wall_Bracket_20261120_152647/meshy_normal.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Surveillance_Camera_20261120_152723/Meshy_AI_Rusty_Surveillance_Camera_20261120_texture_remesh_tri.fbx" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Surveillance_Camera_20261120_152723/meshy_basecolor.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Surveillance_Camera_20261120_152723/meshy_metallic_smoothness.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Rusty_Surveillance_Camera_20261120_152723/meshy_normal.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Weathered_Metal_Plank_20261121_210709/Meshy_AI_Weathered_Metal_Plank_20261121_texture_remesh_tri.fbx" -filter -diff -merge -text
+"/Assets/MeshyImports/Weathered_Metal_Plank_20261121_210709/meshy_basecolor.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Weathered_Metal_Plank_20261121_210709/meshy_metallic_smoothness.png" -filter -diff -merge -text
+"/Assets/MeshyImports/Weathered_Metal_Plank_20261121_210709/meshy_normal.png" -filter -diff -merge -text
+"/Assets/ProceduralTerrainPainter/_Demo/DemoScene/ReflectionProbe-0.exr" -filter -diff -merge -text
+"/Assets/ProceduralTerrainPainter/_Demo/DemoScene/ReflectionProbe-1.exr" -filter -diff -merge -text
+"/Assets/duvar resmi 2.png" -filter -diff -merge -text
+"/Assets/gas market resmi decal.png" -filter -diff -merge -text

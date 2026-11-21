@@ -68,6 +68,14 @@ public sealed class PlayerInteraction : MonoBehaviour
         }
 
         bool hasHit = TryGetTarget(out RaycastHit hit);
+        VenetianBlind blind = hasHit ? hit.collider.GetComponentInParent<VenetianBlind>() : null;
+        if (blind != null && blind.isActiveAndEnabled && blind.IsPullTarget(hit.collider))
+        {
+            if (useKey || leftClick) blind.Interact();
+            SetStatus(interactKey + " / Sol tık - " + blind.NextAction);
+            return;
+        }
+
         TwoSidedDoor door = hasHit ? hit.collider.GetComponentInParent<TwoSidedDoor>() : null;
         if (door == null)
             door = TwoSidedDoor.FindInteractionTarget(
@@ -131,13 +139,18 @@ public sealed class PlayerInteraction : MonoBehaviour
         // Start at the camera, not its near plane, so the range is exactly camera-to-surface.
         Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
         int count = Physics.RaycastNonAlloc(ray, hits, interactionRange,
-            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
         float nearest = float.PositiveInfinity;
         for (int i = 0; i < count; i++)
         {
             RaycastHit hit = hits[i];
             if (player != null && hit.transform.IsChildOf(player.transform)) continue;
             if (hit.distance >= nearest) continue;
+            if (hit.collider.isTrigger)
+            {
+                var blind = hit.collider.GetComponentInParent<VenetianBlind>();
+                if (blind == null || !blind.isActiveAndEnabled || !blind.IsPullTarget(hit.collider)) continue;
+            }
             target = hit;
             nearest = hit.distance;
         }

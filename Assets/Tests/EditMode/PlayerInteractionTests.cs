@@ -107,6 +107,135 @@ public sealed class PlayerInteractionTests
     }
 
     [Test]
+    public void Blind_CordHasAimToleranceAndStillRespectsObstructions()
+    {
+        GameObject blindRoot = NewObject("Blind");
+        Component blind = blindRoot.AddComponent(RuntimeType("VenetianBlind"));
+        GameObject rope = Box(2f, 0, 0.35f);
+        rope.transform.SetParent(blindRoot.transform);
+        Set(blind, "pullTarget", rope.GetComponent<BoxCollider>());
+        Call(blind, "Awake");
+
+        GameObject otherPart = Box(1f);
+        otherPart.transform.SetParent(blindRoot.transform);
+        Input();
+        Assert.That(blind.GetType().GetProperty("NextAction").GetValue(blind), Is.EqualTo("Jaluziyi indir"));
+
+        otherPart.GetComponent<BoxCollider>().isTrigger = true;
+        Input(true, true);
+        Assert.That(blind.GetType().GetProperty("NextAction").GetValue(blind), Is.EqualTo("Çıtaları kapat"));
+        Input(false, true);
+        Assert.That(blind.GetType().GetProperty("NextAction").GetValue(blind), Is.EqualTo("Jaluziyi topla"));
+        Input();
+        Assert.That(blind.GetType().GetProperty("NextAction").GetValue(blind), Is.EqualTo("Jaluziyi indir"));
+    }
+
+    [Test]
+    public void Blind_PrivacyRotatesSlatsAtFullHeightBeforeItCanBeRaised()
+    {
+        var blind = NewObject("Blind").AddComponent(RuntimeType("VenetianBlind"));
+        Transform slats = NewObject("Slats").transform;
+        Transform top = NewObject("Top slat").transform;
+        Transform bottom = NewObject("Bottom slat").transform;
+        top.SetParent(slats, false);
+        bottom.SetParent(slats, false);
+        Set(blind, "slats", slats);
+        Call(blind, "Awake");
+
+        Call(blind, "Interact");
+        for (int frame = 0; frame < 150; frame++) Call(blind, "Advance", 1f / 60f);
+        Vector3 deployedPosition = bottom.localPosition;
+        Quaternion viewAngle = top.localRotation;
+
+        Call(blind, "Interact");
+        for (int frame = 0; frame < 90; frame++) Call(blind, "Advance", 1f / 60f);
+        Assert.That(bottom.localPosition, Is.EqualTo(deployedPosition));
+        Assert.That(Quaternion.Angle(top.localRotation, viewAngle), Is.GreaterThan(75f));
+
+        Call(blind, "Interact");
+        Call(blind, "Advance", 1f / 60f);
+        Assert.That(bottom.localPosition, Is.EqualTo(deployedPosition));
+        for (int frame = 0; frame < 200; frame++) Call(blind, "Advance", 1f / 60f);
+        Assert.That(bottom.localPosition.y, Is.GreaterThan(deployedPosition.y));
+    }
+
+    [Test]
+    public void Blind_PreservesCustomPlacementAndReturnsToItAfterCycling()
+    {
+        var root = NewObject("Widened blind");
+        root.transform.SetPositionAndRotation(new Vector3(441f, 7f, 915f), Quaternion.Euler(0f, -2f, 0f));
+        root.transform.localScale = new Vector3(1f, 1.15f, 1.63f);
+        Component blind = root.AddComponent(RuntimeType("VenetianBlind"));
+        Transform slats = NewObject("Slats").transform;
+        Transform rail = NewObject("Rail").transform;
+        Transform lift = NewObject("Lift cords").transform;
+        Transform pull = NewObject("Pull cord").transform;
+        foreach (Transform part in new[] { slats, rail, lift, pull })
+            part.SetParent(root.transform, false);
+        NewObject("First").transform.SetParent(slats, false);
+        Transform last = NewObject("Last").transform;
+        last.SetParent(slats, false);
+        last.localPosition = new Vector3(0.02f, -0.032f, 1.15f);
+        last.localRotation = Quaternion.Euler(4f, 2f, -12f);
+        last.localScale = new Vector3(1.2f, 1f, 1.64f);
+        rail.localPosition = new Vector3(0.06f, -0.16f, 1.13f);
+        lift.localScale = new Vector3(1.25f, 0.63f, 1.6f);
+        pull.localScale = new Vector3(0.9f, 1.4f, 1.7f);
+        pull.localRotation = Quaternion.Euler(3f, 5f, 8f);
+        Set(blind, "slats", slats);
+        Set(blind, "bottomRail", rail);
+        Set(blind, "liftCords", lift);
+        Set(blind, "pullCord", pull);
+
+        Transform[] parts = { last, rail, lift, pull };
+        var rest = new Matrix4x4[parts.Length];
+        for (int i = 0; i < parts.Length; i++) rest[i] = parts[i].localToWorldMatrix;
+        Call(blind, "Awake");
+        for (int i = 0; i < parts.Length; i++)
+            Assert.That(parts[i].localToWorldMatrix, Is.EqualTo(rest[i]));
+
+        for (int pose = 0; pose < 3; pose++)
+        {
+            Call(blind, "Interact");
+            for (int frame = 0; frame < 200; frame++) Call(blind, "Advance", 1f / 60f);
+            Assert.That(last.localPosition.z, Is.EqualTo(1.15f));
+            Assert.That(rail.localPosition.z, Is.EqualTo(1.13f).Within(0.0001f));
+        }
+        for (int i = 0; i < parts.Length; i++)
+            for (int entry = 0; entry < 16; entry++)
+                Assert.That(parts[i].localToWorldMatrix[entry], Is.EqualTo(rest[i][entry]).Within(0.0001f));
+    }
+
+    [Test]
+    public void Blind_PullTargetFollowsTheMovedRopeMesh()
+    {
+        var root = NewObject("Blind");
+        root.transform.position = camera.transform.position;
+        camera.transform.rotation = Quaternion.LookRotation(Vector3.right);
+        Component blind = root.AddComponent(RuntimeType("VenetianBlind"));
+        GameObject cord = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        objects.Add(cord);
+        cord.transform.SetParent(root.transform, false);
+        cord.transform.localPosition = new Vector3(2.5f, 0f, 2.285f);
+        cord.transform.localScale = new Vector3(0.04f, 2.55f, 0.04f);
+        UnityEngine.Object.DestroyImmediate(cord.GetComponent<Collider>());
+        GameObject target = NewObject("Old rope target");
+        target.transform.SetParent(root.transform, false);
+        target.transform.localPosition = new Vector3(2.5f, 0f, 0f);
+        var hitbox = target.AddComponent<BoxCollider>();
+        hitbox.size = new Vector3(0.24f, 2.45f, 0.24f);
+        Set(blind, "pullCord", cord.transform);
+        Set(blind, "pullTarget", hitbox);
+        Call(blind, "Awake");
+        Input();
+        Assert.That(blind.GetType().GetProperty("NextAction").GetValue(blind), Is.EqualTo("Jaluziyi indir"));
+
+        camera.transform.LookAt(cord.transform.position);
+        Input();
+        Assert.That(blind.GetType().GetProperty("NextAction").GetValue(blind), Is.EqualTo("Çıtaları kapat"));
+    }
+
+    [Test]
     public void Wall_BlocksDoorEvenOnNonPickupLayer()
     {
         Component door = Door(Box(3f, 10));
