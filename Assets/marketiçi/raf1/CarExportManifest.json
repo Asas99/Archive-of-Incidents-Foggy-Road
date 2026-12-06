@@ -1,0 +1,36 @@
+{
+  "format": "FoggyRoadCarExport",
+  "version": 1,
+  "sourceBlend": "",
+  "fbx": "Scene.fbx",
+  "rootName": "Scene",
+  "objects": [
+    {
+      "name": "Meshy_Industrial_Metal_Shelf_Mesh_0",
+      "path": "Meshy_Industrial_Metal_Shelf_Mesh_0",
+      "type": "MESH",
+      "materials": [
+        "Material_0"
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "name": "Material_0",
+      "baseColor": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "alpha": 1.0,
+      "baseMap": "Textures/Image_0.png",
+      "normalMap": "Textures/Image_2.png",
+      "metallicMap": null,
+      "roughnessMap": null,
+      "emissionMap": "Textures/Image_3.png"
+    }
+  ]
+}

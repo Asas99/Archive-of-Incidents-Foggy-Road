@@ -2,10 +2,9 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-[InitializeOnLoad]
 internal static class WeatherVisualValidator
 {
-    private const string SessionKey = "FoggyRoad.WeatherVisualValidation.V16";
+    private const string MenuPath = "Tools/Foggy Road/Validate Weather Visuals";
     private const string OutputFolder = "Temp/WeatherValidation";
     private static Color32[] firstFrame;
     private static Camera validationCamera;
@@ -13,48 +12,31 @@ internal static class WeatherVisualValidator
     private static double secondFrameTime;
     private static bool waitingForFirstFrame;
     private static bool waitingForSecondFrame;
-    private static double nextBeginAttempt;
 
-    static WeatherVisualValidator()
+    [MenuItem(MenuPath)]
+    private static void BeginValidation()
     {
-        EditorApplication.update += WaitForSceneAndBegin;
-    }
-
-    private static void WaitForSceneAndBegin()
-    {
-        if (SessionState.GetBool(SessionKey, false))
+        DynamicWeatherSystem system = Object.FindFirstObjectByType<DynamicWeatherSystem>(FindObjectsInactive.Include);
+        Camera sourceCamera = GetValidationCamera();
+        if (system == null || sourceCamera == null)
         {
-            EditorApplication.update -= WaitForSceneAndBegin;
+            Debug.LogWarning("[Weather Validation] Open a scene with a weather system and a camera.");
             return;
         }
 
-        if (EditorApplication.isCompiling || EditorApplication.timeSinceStartup < nextBeginAttempt)
-            return;
-
-        nextBeginAttempt = EditorApplication.timeSinceStartup + 1.0;
-        BeginValidation();
-    }
-
-    private static void BeginValidation()
-    {
-        if (SessionState.GetBool(SessionKey, false) || EditorApplication.isCompiling)
-            return;
-
-        DynamicWeatherSystem system = Object.FindFirstObjectByType<DynamicWeatherSystem>(FindObjectsInactive.Include);
-        if (system == null)
-            return;
-
-        Camera sourceCamera = GetValidationCamera();
-        if (sourceCamera == null)
-            return;
-
-        SessionState.SetBool(SessionKey, true);
-        EditorApplication.update -= WaitForSceneAndBegin;
         Directory.CreateDirectory(OutputFolder);
         validationCamera = CreateLockedValidationCamera(sourceCamera);
+        AssemblyReloadEvents.beforeAssemblyReload += Cleanup;
         firstFrameTime = EditorApplication.timeSinceStartup + 1.5;
         waitingForFirstFrame = true;
         EditorApplication.update += CaptureFirstFrame;
+    }
+
+    [MenuItem(MenuPath, true)]
+    private static bool CanBeginValidation()
+    {
+        return !waitingForFirstFrame && !waitingForSecondFrame &&
+               !EditorApplication.isCompiling && !EditorApplication.isPlayingOrWillChangePlaymode;
     }
 
     private static void CaptureFirstFrame()
@@ -66,14 +48,22 @@ internal static class WeatherVisualValidator
         EditorApplication.update -= CaptureFirstFrame;
 
         DynamicWeatherSystem system = Object.FindFirstObjectByType<DynamicWeatherSystem>(FindObjectsInactive.Include);
-        if (system == null || validationCamera == null)
-            return;
+        try
+        {
+            if (system == null || validationCamera == null)
+                return;
 
-        system.EditorTick();
-        firstFrame = Capture(validationCamera, Path.Combine(OutputFolder, "overcast_frame_A.png"));
-        secondFrameTime = EditorApplication.timeSinceStartup + 2.5;
-        waitingForSecondFrame = true;
-        EditorApplication.update += FinishValidation;
+            system.EditorTick();
+            firstFrame = Capture(validationCamera, Path.Combine(OutputFolder, "overcast_frame_A.png"));
+            secondFrameTime = EditorApplication.timeSinceStartup + 2.5;
+            waitingForSecondFrame = true;
+            EditorApplication.update += FinishValidation;
+        }
+        finally
+        {
+            if (!waitingForSecondFrame)
+                Cleanup();
+        }
     }
 
     private static void FinishValidation()
@@ -84,6 +74,18 @@ internal static class WeatherVisualValidator
         waitingForSecondFrame = false;
         EditorApplication.update -= FinishValidation;
 
+        try
+        {
+            CompareFrames();
+        }
+        finally
+        {
+            Cleanup();
+        }
+    }
+
+    private static void CompareFrames()
+    {
         DynamicWeatherSystem system = Object.FindFirstObjectByType<DynamicWeatherSystem>(FindObjectsInactive.Include);
         if (system == null || validationCamera == null || firstFrame == null)
             return;
@@ -104,7 +106,18 @@ internal static class WeatherVisualValidator
         Debug.Log($"[Weather Validation] PASS — animated frame delta: {difference:F3}; " +
                   $"wind-responsive pine materials: {responsiveTreeMaterials}; " +
                   $"captures: {OutputFolder}");
-        Object.DestroyImmediate(validationCamera.gameObject);
+    }
+
+    private static void Cleanup()
+    {
+        AssemblyReloadEvents.beforeAssemblyReload -= Cleanup;
+        EditorApplication.update -= CaptureFirstFrame;
+        EditorApplication.update -= FinishValidation;
+        waitingForFirstFrame = false;
+        waitingForSecondFrame = false;
+        firstFrame = null;
+        if (validationCamera != null)
+            Object.DestroyImmediate(validationCamera.gameObject);
         validationCamera = null;
     }
 

@@ -63,6 +63,9 @@ public sealed class DynamicWeatherSystem : MonoBehaviour
     private Camera cachedCamera;
     private Material drizzleMaterial;
 #if UNITY_EDITOR
+    private const string EditorWindPreviewMenu = "Tools/Foggy Road/Scene View/Animate Weather";
+    private const string EditorWindPreviewPreference = "FoggyRoad.SceneView.AnimateWeather";
+    private static bool? editorWindPreviewEnabled;
     private double nextEditorWindPreview;
 #endif
 
@@ -109,12 +112,35 @@ public sealed class DynamicWeatherSystem : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+    private static bool EditorWindPreviewEnabled =>
+        editorWindPreviewEnabled ??= EditorPrefs.GetBool(EditorWindPreviewPreference, false);
+
+    [MenuItem(EditorWindPreviewMenu)]
+    private static void ToggleEditorWindPreview()
+    {
+        bool enabled = !EditorWindPreviewEnabled;
+        editorWindPreviewEnabled = enabled;
+        EditorPrefs.SetBool(EditorWindPreviewPreference, enabled);
+        SceneView.RepaintAll();
+    }
+
+    [MenuItem(EditorWindPreviewMenu, true)]
+    private static bool ValidateEditorWindPreviewMenu()
+    {
+        Menu.SetChecked(EditorWindPreviewMenu, EditorWindPreviewEnabled);
+        return !EditorApplication.isPlayingOrWillChangePlaymode;
+    }
+
     private void EditorWindPreview()
     {
-        if (Application.isPlaying || EditorApplication.timeSinceStartup < nextEditorWindPreview)
+        if (Application.isPlaying || !EditorWindPreviewEnabled || SceneView.lastActiveSceneView == null)
             return;
 
-        nextEditorWindPreview = EditorApplication.timeSinceStartup + 0.05;
+        double now = EditorApplication.timeSinceStartup;
+        if (now < nextEditorWindPreview)
+            return;
+
+        nextEditorWindPreview = now + 0.05;
         UpdateWeather(false);
         SceneView.RepaintAll();
     }
