@@ -11,6 +11,15 @@ public sealed class TwoSidedDoor : MonoBehaviour
     private static readonly HashSet<TwoSidedDoor> activeDoors = new HashSet<TwoSidedDoor>();
     private Bounds interactionBounds;
     private bool hasInteractionBounds;
+    public enum MotionMode { Hinged = 0, Sliding = 1 }
+    [SerializeField] private MotionMode motionMode;
+    [SerializeField] private string interactionPrompt = "Kapıyı aç / kapat";
+    [SerializeField] private Vector3 slideDirection = Vector3.forward;
+    [SerializeField, Min(0.01f)] private float slideDistance = 0.75f;
+    [SerializeField, Min(0.01f)] private float slideMetresPerSecond = 1.5f;
+    private Vector3 closedLocalPosition, openLocalPosition;
+    public bool IsOpen => isOpen;
+    public string InteractionPrompt => interactionPrompt;
     public enum OpeningDirection
     {
         [InspectorName("Otomatik (oyuncudan uzağa)")] Automatic = 0,
@@ -41,6 +50,9 @@ public sealed class TwoSidedDoor : MonoBehaviour
     private void Awake()
     {
         closedLocalRotation = transform.localRotation;
+        closedLocalPosition = transform.localPosition;
+        Vector3 worldOffset = transform.TransformDirection(slideDirection.normalized) * slideDistance;
+        openLocalPosition = closedLocalPosition + (transform.parent ? transform.parent.InverseTransformVector(worldOffset) : worldOffset);
         CacheInteractionBounds();
         if (isActiveAndEnabled) activeDoors.Add(this);
     }
@@ -125,6 +137,15 @@ public sealed class TwoSidedDoor : MonoBehaviour
 
     private void Update()
     {
+        if (motionMode == MotionMode.Sliding)
+        {
+            Vector3 target = isOpen ? openLocalPosition : closedLocalPosition;
+            // Convert a speed in metres to parent-local units; scaled imported furniture stays predictable.
+            float fullLocalDistance = Vector3.Distance(closedLocalPosition, openLocalPosition);
+            transform.localPosition = Vector3.MoveTowards(transform.localPosition, target,
+                fullLocalDistance / Mathf.Max(.01f, slideDistance) * slideMetresPerSecond * Time.deltaTime);
+            return;
+        }
         Quaternion targetRotation = isOpen
             ? closedLocalRotation * Quaternion.AngleAxis(openedAngle, Vector3.forward)
             : closedLocalRotation;
@@ -145,6 +166,11 @@ public sealed class TwoSidedDoor : MonoBehaviour
 
     private void SetOpen(bool open, Vector3 playerPosition, Vector3 viewDirection)
     {
+        if (motionMode == MotionMode.Sliding)
+        {
+            isOpen = open;
+            return;
+        }
         if (!open)
         {
             isOpen = false;

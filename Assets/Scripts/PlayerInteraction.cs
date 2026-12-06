@@ -87,7 +87,7 @@ public sealed class PlayerInteraction : MonoBehaviour
                 interactionRange, hit.collider, player != null ? player.transform : null);
         if (door != null)
         {
-            SetStatus(door.isActiveAndEnabled ? "E - Kapıyı aç / kapat" : "");
+            SetStatus(door.isActiveAndEnabled ? "E / Sol tık - " + door.InteractionPrompt : "");
             if (door.isActiveAndEnabled && (useKey || (leftClick && door.AllowLeftClick)))
                 door.Interact(playerCamera.transform.position, playerCamera.transform.forward);
             return;
